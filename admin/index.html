@@ -10,7 +10,9 @@
 </head>
 <body>
 <div class="layout">
-  <aside class="sidebar">
+  <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="sidebar" id="sidebar">
     <a class="brand" href="../index.html">
       <img src="../images/logo-mark.svg" alt="Business Growth With Reza logo">
       <span><b>Business Growth<br>With Reza</b><small>Admin Dashboard</small></span>
@@ -19,6 +21,8 @@
       <button type="button" class="nav-btn active" data-section="dashboard">&#128202; Dashboard</button>
       <button type="button" class="nav-btn" data-section="services">&#128736; Services</button>
       <button type="button" class="nav-btn" data-section="leads">&#9993; Leads / Messages</button>
+      <button type="button" class="nav-btn" data-section="cases">&#128188; Case Studies</button>
+      <button type="button" class="nav-btn" data-section="enquiries">&#129518; Calculator Enquiries</button>
       <button type="button" class="nav-btn" data-section="posts">&#128221; Blog Posts</button>
       <button type="button" class="nav-btn" data-section="settings">&#9881; Settings</button>
     </nav>
@@ -44,7 +48,8 @@
       <div class="stats">
         <article class="stat"><span>Total Leads</span><b id="stat-leads">0</b><small id="stat-leads-new">0 new</small></article>
         <article class="stat"><span>Services</span><b id="stat-services">0</b><small id="stat-services-active">0 active</small></article>
-        <article class="stat"><span>Blog Posts</span><b id="stat-posts">0</b><small id="stat-posts-pub">0 published</small></article>
+        <article class="stat"><span>Case Studies</span><b id="stat-cases">0</b><small id="stat-cases-live">0 live work</small></article>
+        <article class="stat"><span>Calculator Enquiries</span><b id="stat-enquiries">0</b><small id="stat-enquiries-new">0 new</small></article>
         <article class="stat"><span>Students Trained</span><b>480+</b><small>80+ websites &middot; 70+ campaigns</small></article>
       </div>
       <div class="grid2">
@@ -65,6 +70,8 @@
         <div><h1>Services</h1><p>Add, edit or remove the services you offer.</p></div>
         <button type="button" class="btn btn-gold" id="add-service">+ Add Service</button>
       </div>
+      <div class="toolbar"><input type="search" id="service-search" placeholder="Search services..." aria-label="Search services">
+        <select id="service-filter" aria-label="Filter services"><option value="">All statuses</option><option>Active</option><option>Paused</option></select></div>
       <div class="card table-card">
         <table>
           <thead><tr><th>Service</th><th>Category</th><th>Price Note</th><th>Status</th><th>Actions</th></tr></thead>
@@ -96,12 +103,34 @@
       </div>
     </section>
 
+    <!-- CASE STUDIES -->
+    <section class="panel" id="section-cases">
+      <div class="head"><div><h1>Case Studies</h1><p>Live work, audit work and demos — labelled honestly, same as the public page.</p></div>
+      <button type="button" class="btn btn-gold" id="add-case">+ Add Case Study</button></div>
+      <div class="toolbar"><input type="search" id="case-search" placeholder="Search case studies..." aria-label="Search case studies">
+      <select id="case-filter" aria-label="Filter case studies"><option value="">All types</option><option>Live Work</option><option>Audit Work</option><option>Demo</option></select></div>
+      <div class="card table-card"><table><thead><tr><th>Project</th><th>Type</th><th>Result / Note</th><th>Link</th><th>Actions</th></tr></thead>
+      <tbody id="cases-body"></tbody></table><p class="empty" id="cases-empty" hidden>No case studies match.</p></div>
+    </section>
+
+    <!-- CALCULATOR ENQUIRIES -->
+    <section class="panel" id="section-enquiries">
+      <div class="head"><div><h1>Calculator Enquiries</h1><p>Sample records. Real calculator visitors message you on WhatsApp — add them here to track follow-up.</p></div>
+      <button type="button" class="btn btn-gold" id="add-enquiry">+ Add Enquiry</button></div>
+      <div class="toolbar"><input type="search" id="enquiry-search" placeholder="Search enquiries..." aria-label="Search enquiries">
+      <select id="enquiry-filter" aria-label="Filter enquiries"><option value="">All statuses</option><option>New</option><option>Contacted</option><option>Client</option><option>Closed</option></select></div>
+      <div class="card table-card"><table><thead><tr><th>Business</th><th>Objective</th><th>Budget</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="enquiries-body"></tbody></table><p class="empty" id="enquiries-empty" hidden>No enquiries match.</p></div>
+    </section>
+
     <!-- POSTS -->
     <section class="panel" id="section-posts">
       <div class="head">
         <div><h1>Blog Posts</h1><p>Plan and draft posts for your Facebook Page and website.</p></div>
         <button type="button" class="btn btn-gold" id="add-post">+ New Post</button>
       </div>
+      <div class="toolbar"><input type="search" id="post-search" placeholder="Search posts..." aria-label="Search posts">
+      <select id="post-filter" aria-label="Filter posts"><option value="">All statuses</option><option>Draft</option><option>Published</option></select></div>
       <div class="card table-card">
         <table>
           <thead><tr><th>Title</th><th>Excerpt</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
@@ -119,6 +148,8 @@
       <form class="card form" id="settings-form">
         <div class="field"><label for="set-name">Business Name</label><input id="set-name" type="text"></div>
         <div class="field"><label for="set-tagline">Tagline</label><input id="set-tagline" type="text"></div>
+        <div class="field"><label for="set-title">Site Title</label><input id="set-title" type="text" required></div>
+        <div class="field"><label for="set-whatsapp">WhatsApp Number</label><input id="set-whatsapp" type="tel" pattern="[+0-9 -]{10,18}" placeholder="+8801821736998"></div>
         <div class="field"><label for="set-facebook">Facebook Page URL</label><input id="set-facebook" type="url"></div>
         <div class="field"><label for="set-location">Location</label><input id="set-location" type="text"></div>
         <div class="field"><label for="set-offer">Current Offer</label><input id="set-offer" type="text"></div>

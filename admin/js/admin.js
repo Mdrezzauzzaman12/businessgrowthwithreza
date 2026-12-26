@@ -18,7 +18,14 @@
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.services && parsed.leads && parsed.posts && parsed.settings) return parsed;
+        if (parsed && parsed.services && parsed.leads && parsed.posts && parsed.settings) {
+          var seed = clone(window.BGWR_SEED);
+          if (!parsed.cases) parsed.cases = seed.cases;
+          if (!parsed.enquiries) parsed.enquiries = seed.enquiries;
+          if (!parsed.settings.whatsapp) parsed.settings.whatsapp = seed.settings.whatsapp;
+          if (!parsed.settings.title) parsed.settings.title = seed.settings.title;
+          return parsed;
+        }
       }
     } catch (e) { /* fall through to seed */ }
     return clone(window.BGWR_SEED);
@@ -54,8 +61,17 @@
       p.classList.toggle("active", p.id === "section-" + name);
     });
   }
+  var menuBtn = document.getElementById("menu-btn");
+  var scrim = document.getElementById("scrim");
+  function closeMenu() { document.body.classList.remove("menu-open"); if (scrim) scrim.hidden = true; if (menuBtn) menuBtn.setAttribute("aria-expanded", "false"); }
+  if (menuBtn) menuBtn.addEventListener("click", function () {
+    var open = document.body.classList.toggle("menu-open");
+    if (scrim) scrim.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  if (scrim) scrim.addEventListener("click", closeMenu);
   navBtns.forEach(function (b) {
-    b.addEventListener("click", function () { showSection(b.getAttribute("data-section")); });
+    b.addEventListener("click", function () { showSection(b.getAttribute("data-section")); closeMenu(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   });
   document.querySelectorAll("[data-goto]").forEach(function (b) {
     b.addEventListener("click", function () { showSection(b.getAttribute("data-goto")); });
@@ -69,9 +85,12 @@
     document.getElementById("stat-services").textContent = db.services.length;
     document.getElementById("stat-services-active").textContent =
       db.services.filter(function (s) { return s.status === "Active"; }).length + " active";
-    document.getElementById("stat-posts").textContent = db.posts.length;
-    document.getElementById("stat-posts-pub").textContent =
-      db.posts.filter(function (p) { return p.status === "Published"; }).length + " published";
+    document.getElementById("stat-cases").textContent = db.cases.length;
+    document.getElementById("stat-cases-live").textContent =
+      db.cases.filter(function (c) { return c.type === "Live Work"; }).length + " live work";
+    document.getElementById("stat-enquiries").textContent = db.enquiries.length;
+    document.getElementById("stat-enquiries-new").textContent =
+      db.enquiries.filter(function (e) { return e.status === "New"; }).length + " new";
 
     var counts = {};
     db.leads.forEach(function (l) { counts[l.service] = (counts[l.service] || 0) + 1; });
@@ -102,14 +121,23 @@
       '<button type="button" class="small-btn danger" data-del="' + kind + '" data-id="' + esc(id) + '">Delete</button></div>';
   }
 
+  function filterRows(rows, searchId, filterId, statusKey) {
+    var q = (document.getElementById(searchId).value || "").toLowerCase();
+    var f = document.getElementById(filterId).value;
+    return rows.filter(function (r) {
+      var hay = Object.keys(r).map(function (k) { return r[k]; }).join(" ").toLowerCase();
+      return (!q || hay.indexOf(q) !== -1) && (!f || r[statusKey] === f);
+    });
+  }
   function renderServices() {
+    var rows = filterRows(db.services, "service-search", "service-filter", "status");
     var body = document.getElementById("services-body");
-    body.innerHTML = db.services.map(function (s) {
+    body.innerHTML = rows.map(function (s) {
       return "<tr><td><b>" + esc(s.name) + "</b><small>" + esc(s.desc) + "</small></td>" +
         "<td>" + esc(s.category) + "</td><td>" + esc(s.price) + "</td><td>" + pill(s.status) + "</td>" +
         "<td>" + rowActions("services", s.id) + "</td></tr>";
     }).join("");
-    document.getElementById("services-empty").hidden = db.services.length > 0;
+    document.getElementById("services-empty").hidden = rows.length > 0;
   }
 
   function renderLeads() {
@@ -127,13 +155,32 @@
     document.getElementById("leads-empty").hidden = rows.length > 0;
   }
 
+  function renderCases() {
+    var rows = filterRows(db.cases, "case-search", "case-filter", "type");
+    document.getElementById("cases-body").innerHTML = rows.map(function (c) {
+      return "<tr><td><b>" + esc(c.name) + "</b></td><td>" + pill(c.type) + "</td><td>" + esc(c.note) + "</td>" +
+        "<td>" + (c.link ? '<a class="tbl-link" href="' + esc(c.link) + '" target="_blank" rel="noopener">Open</a>' : "—") + "</td>" +
+        "<td>" + rowActions("cases", c.id) + "</td></tr>";
+    }).join("");
+    document.getElementById("cases-empty").hidden = rows.length > 0;
+  }
+  function renderEnquiries() {
+    var rows = filterRows(db.enquiries, "enquiry-search", "enquiry-filter", "status");
+    document.getElementById("enquiries-body").innerHTML = rows.map(function (e) {
+      return "<tr><td><b>" + esc(e.business) + "</b></td><td>" + esc(e.objective) + "</td>" +
+        "<td>\u09F3" + esc(Number(e.budget || 0).toLocaleString("en-IN")) + "</td><td>" + esc(e.date) + "</td>" +
+        "<td>" + pill(e.status) + "</td><td>" + rowActions("enquiries", e.id) + "</td></tr>";
+    }).join("");
+    document.getElementById("enquiries-empty").hidden = rows.length > 0;
+  }
   function renderPosts() {
-    document.getElementById("posts-body").innerHTML = db.posts.map(function (p) {
+    var rows = filterRows(db.posts, "post-search", "post-filter", "status");
+    document.getElementById("posts-body").innerHTML = rows.map(function (p) {
       return "<tr><td><b>" + esc(p.title) + "</b></td><td>" + esc(p.excerpt) + "</td>" +
         "<td>" + esc(p.date) + "</td><td>" + pill(p.status) + "</td>" +
         "<td>" + rowActions("posts", p.id) + "</td></tr>";
     }).join("");
-    document.getElementById("posts-empty").hidden = db.posts.length > 0;
+    document.getElementById("posts-empty").hidden = rows.length > 0;
   }
 
   function renderSettings() {
@@ -142,10 +189,12 @@
     document.getElementById("set-facebook").value = db.settings.facebook || "";
     document.getElementById("set-location").value = db.settings.location || "";
     document.getElementById("set-offer").value = db.settings.offer || "";
+    document.getElementById("set-title").value = db.settings.title || "";
+    document.getElementById("set-whatsapp").value = db.settings.whatsapp || "";
   }
 
   function renderAll() {
-    renderDashboard(); renderServices(); renderLeads(); renderPosts(); renderSettings();
+    renderDashboard(); renderServices(); renderLeads(); renderCases(); renderEnquiries(); renderPosts(); renderSettings();
   }
 
   /* ---------- Modal CRUD ---------- */
@@ -175,6 +224,25 @@
         { key: "message", label: "Message", type: "textarea" }
       ]
     },
+    cases: {
+      title: "Case Study",
+      fields: [
+        { key: "name", label: "Project Name", type: "text", required: true },
+        { key: "type", label: "Type", type: "select", options: ["Live Work", "Audit Work", "Demo"] },
+        { key: "link", label: "Live Link (https://...)", type: "url" },
+        { key: "note", label: "Result / Note (honest, no invented numbers)", type: "textarea", required: true }
+      ]
+    },
+    enquiries: {
+      title: "Calculator Enquiry",
+      fields: [
+        { key: "business", label: "Business", type: "text", required: true },
+        { key: "objective", label: "Objective", type: "select", options: ["Messages", "Sales / Orders", "Calls / Leads", "Page Growth"] },
+        { key: "budget", label: "Monthly Budget (BDT)", type: "number", required: true },
+        { key: "status", label: "Status", type: "select", options: ["New", "Contacted", "Client", "Closed"] },
+        { key: "date", label: "Date", type: "date" }
+      ]
+    },
     posts: {
       title: "Blog Post",
       fields: [
@@ -201,9 +269,9 @@
           return '<option' + (o === val ? " selected" : "") + ">" + esc(o) + "</option>";
         }).join("") + "</select>";
       } else if (f.type === "textarea") {
-        input = '<textarea id="mf-' + f.key + '">' + esc(val) + "</textarea>";
+        input = '<textarea id="mf-' + f.key + '"' + (f.required ? " required" : "") + ">" + esc(val) + "</textarea>";
       } else {
-        input = '<input id="mf-' + f.key + '" type="' + f.type + '" value="' + esc(val) + '"' + (f.required ? " required" : "") + ">";
+        input = '<input id="mf-' + f.key + '" type="' + f.type + '" value="' + esc(val) + '"' + (f.required ? " required" : "") + (f.type === "number" ? ' min="0" step="500"' : "") + ">";
       }
       return '<div class="field"><label for="mf-' + f.key + '">' + esc(f.label) + (f.required ? " *" : "") + "</label>" + input + "</div>";
     }).join("") +
@@ -228,6 +296,9 @@
     FORMS[kind].fields.forEach(function (f) {
       data[f.key] = document.getElementById("mf-" + f.key).value.trim();
     });
+    var missing = FORMS[kind].fields.filter(function (f) { return f.required && !data[f.key]; });
+    if (missing.length) { toast("Please fill: " + missing.map(function (f) { return f.label; }).join(", ")); return; }
+    if (data.link && !/^https?:\/\//i.test(data.link)) { toast("Link must start with https://"); return; }
     if (editing.id) {
       db[kind] = db[kind].map(function (x) {
         return x.id === editing.id ? Object.assign({}, x, data) : x;
@@ -244,6 +315,8 @@
   document.getElementById("add-service").addEventListener("click", function () { openModal("services", null); });
   document.getElementById("add-lead").addEventListener("click", function () { openModal("leads", null); });
   document.getElementById("add-post").addEventListener("click", function () { openModal("posts", null); });
+  document.getElementById("add-case").addEventListener("click", function () { openModal("cases", null); });
+  document.getElementById("add-enquiry").addEventListener("click", function () { openModal("enquiries", null); });
 
   document.querySelector(".main").addEventListener("click", function (e) {
     var editBtn = e.target.closest("[data-edit]");
@@ -262,6 +335,12 @@
 
   document.getElementById("lead-search").addEventListener("input", renderLeads);
   document.getElementById("lead-filter").addEventListener("change", renderLeads);
+  [["service-search", renderServices], ["case-search", renderCases], ["enquiry-search", renderEnquiries], ["post-search", renderPosts]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", pair[1]);
+  });
+  [["service-filter", renderServices], ["case-filter", renderCases], ["enquiry-filter", renderEnquiries], ["post-filter", renderPosts]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("change", pair[1]);
+  });
 
   /* ---------- Settings & data tools ---------- */
   document.getElementById("settings-form").addEventListener("submit", function (e) {
@@ -271,7 +350,9 @@
       tagline: document.getElementById("set-tagline").value.trim(),
       facebook: document.getElementById("set-facebook").value.trim(),
       location: document.getElementById("set-location").value.trim(),
-      offer: document.getElementById("set-offer").value.trim()
+      offer: document.getElementById("set-offer").value.trim(),
+      title: document.getElementById("set-title").value.trim(),
+      whatsapp: document.getElementById("set-whatsapp").value.trim()
     };
     save();
     toast("Settings saved in this browser.");
@@ -297,6 +378,8 @@
       try {
         var parsed = JSON.parse(String(reader.result));
         if (!parsed.services || !parsed.leads || !parsed.posts || !parsed.settings) throw new Error("bad shape");
+        if (!parsed.cases) parsed.cases = clone(window.BGWR_SEED).cases;
+        if (!parsed.enquiries) parsed.enquiries = clone(window.BGWR_SEED).enquiries;
         db = parsed;
         save(); renderAll();
         toast("Backup imported.");
