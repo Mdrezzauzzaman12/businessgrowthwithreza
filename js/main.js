@@ -45,6 +45,7 @@
   // Reveal on scroll
   var items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && items.length) {
+    items.forEach(function (el) { el.classList.add("pre"); });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) {
