@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Business Growth With Reza</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../images/logo-mark.svg">
+<link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <img src="../images/logo-mark.svg" alt="Business Growth With Reza logo">
+      <span><b>Business Growth<br>With Reza</b><small>Admin Dashboard</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Admin navigation">
+      <button type="button" class="nav-btn active" data-section="dashboard">&#128202; Dashboard</button>
+      <button type="button" class="nav-btn" data-section="services">&#128736; Services</button>
+      <button type="button" class="nav-btn" data-section="leads">&#9993; Leads / Messages</button>
+      <button type="button" class="nav-btn" data-section="posts">&#128221; Blog Posts</button>
+      <button type="button" class="nav-btn" data-section="settings">&#9881; Settings</button>
+    </nav>
+    <div class="side-foot">
+      <a href="../index.html">&larr; View Website</a>
+      <p>Demo admin<br>Sample data only</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="demo-banner" role="note">
+      <b>Demo dashboard:</b> This admin panel uses <b>sample data saved in your browser (localStorage) only</b>.
+      There is <b>no real login and no database</b> — anyone with this link can open it, and changes do not update the live website.
+      Do not store real client passwords or private data here.
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="panel active" id="section-dashboard">
+      <div class="head">
+        <div><h1>Dashboard</h1><p>Welcome back, Reza. Here is your business at a glance.</p></div>
+        <button type="button" class="btn btn-gold" data-goto="leads">View New Leads</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><span>Total Leads</span><b id="stat-leads">0</b><small id="stat-leads-new">0 new</small></article>
+        <article class="stat"><span>Services</span><b id="stat-services">0</b><small id="stat-services-active">0 active</small></article>
+        <article class="stat"><span>Blog Posts</span><b id="stat-posts">0</b><small id="stat-posts-pub">0 published</small></article>
+        <article class="stat"><span>Students Trained</span><b>480+</b><small>80+ websites &middot; 70+ campaigns</small></article>
+      </div>
+      <div class="grid2">
+        <article class="card">
+          <h2>Leads by Service</h2>
+          <div id="service-chart" class="chart"></div>
+        </article>
+        <article class="card">
+          <h2>Recent Leads</h2>
+          <div id="recent-leads" class="recent"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="panel" id="section-services">
+      <div class="head">
+        <div><h1>Services</h1><p>Add, edit or remove the services you offer.</p></div>
+        <button type="button" class="btn btn-gold" id="add-service">+ Add Service</button>
+      </div>
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>Service</th><th>Category</th><th>Price Note</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="services-body"></tbody>
+        </table>
+        <p class="empty" id="services-empty" hidden>No services yet. Click “Add Service”.</p>
+      </div>
+    </section>
+
+    <!-- LEADS -->
+    <section class="panel" id="section-leads">
+      <div class="head">
+        <div><h1>Leads / Messages</h1><p>Sample enquiries. Change status as you follow up: New &rarr; Contacted &rarr; Demo Sent &rarr; Client.</p></div>
+        <button type="button" class="btn btn-gold" id="add-lead">+ Add Lead</button>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="lead-search" placeholder="Search name, business or service..." aria-label="Search leads">
+        <select id="lead-filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option>New</option><option>Contacted</option><option>Demo Sent</option><option>Client</option><option>Closed</option>
+        </select>
+      </div>
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>Lead</th><th>Service</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+        <p class="empty" id="leads-empty" hidden>No leads match. Add one or clear the search.</p>
+      </div>
+    </section>
+
+    <!-- POSTS -->
+    <section class="panel" id="section-posts">
+      <div class="head">
+        <div><h1>Blog Posts</h1><p>Plan and draft posts for your Facebook Page and website.</p></div>
+        <button type="button" class="btn btn-gold" id="add-post">+ New Post</button>
+      </div>
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>Title</th><th>Excerpt</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="posts-body"></tbody>
+        </table>
+        <p class="empty" id="posts-empty" hidden>No posts yet. Click “New Post”.</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="section-settings">
+      <div class="head">
+        <div><h1>Settings</h1><p>Saved in this browser only. These do not change the live website files.</p></div>
+      </div>
+      <form class="card form" id="settings-form">
+        <div class="field"><label for="set-name">Business Name</label><input id="set-name" type="text"></div>
+        <div class="field"><label for="set-tagline">Tagline</label><input id="set-tagline" type="text"></div>
+        <div class="field"><label for="set-facebook">Facebook Page URL</label><input id="set-facebook" type="url"></div>
+        <div class="field"><label for="set-location">Location</label><input id="set-location" type="text"></div>
+        <div class="field"><label for="set-offer">Current Offer</label><input id="set-offer" type="text"></div>
+        <button type="submit" class="btn btn-gold">Save Settings</button>
+      </form>
+
+      <div class="card danger">
+        <h2>Data Tools</h2>
+        <p>Export a backup of this demo data, import it on another browser, or reset everything back to the sample data.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-navy" id="export-data">Export Backup (JSON)</button>
+          <label class="btn btn-ghost file-btn">Import Backup<input type="file" id="import-data" accept="application/json" hidden></label>
+          <button type="button" class="btn btn-red" id="reset-data">Reset to Sample Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title">Edit</h2>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/admin/js/data.js"></script>
+<script src="/admin/js/admin.js"></script>
+</body>
+</html>
